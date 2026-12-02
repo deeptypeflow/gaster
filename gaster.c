@@ -1811,6 +1811,8 @@ gaster_reset(usb_handle_t *handle) {
 
 int
 main(int argc, char **argv) {
+	setvbuf(stdout, NULL, _IONBF, 0);
+	setvbuf(stderr, NULL, _IONBF, 0);
 	char *env_usb_timeout = getenv("USB_TIMEOUT");
 	int ret = EXIT_FAILURE;
 	usb_handle_t handle;
