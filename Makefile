@@ -11,7 +11,7 @@ macos:
 	xcrun -sdk macosx clang -mmacosx-version-min=10.9 -Weverything gaster.c lzfse.c -o gaster -framework CoreFoundation -framework IOKit -Os
 	$(RM) payload_A9.h payload_notA9.h payload_notA9_armv7.h payload_handle_checkm8_request.h payload_handle_checkm8_request_armv7.h
 
-libusb:
+libusbtermux:
 	xxd -iC payload_A9.bin payload_A9.h
 	xxd -iC payload_notA9.bin payload_notA9.h
 	xxd -iC payload_notA9_armv7.bin payload_notA9_armv7.h
