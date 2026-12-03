@@ -1,4 +1,5 @@
 .PHONY: macos libusb ios payload clean
+# Modified by deeptypeflow on 2026-12-03: adapted Gaster to compile from termux and for use with andra1n; changed PWND string from "checkm8" to "andra1n".
 
 CC ?= clang
 

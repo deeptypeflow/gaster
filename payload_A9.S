@@ -12,6 +12,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+  // Modified by deeptypeflow on 2026-12-03: adapted Gaster for use with andra1n; changed PWND string from "checkm8" to "andra1n".
+
+ 
 .text
 .align 2
 
@@ -74,4 +77,4 @@ _find_zero_loop:
 	ret
 
 PWND_STR:
-.asciz " PWND:[checkm8]"
+.asciz " PWND:[andra1n]"
