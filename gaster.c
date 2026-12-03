@@ -212,7 +212,7 @@ static bool manual_reset;
 #endif
 static unsigned usb_timeout;
 static uint32_t payload_dest_armv7;
-static const char *pwnd_str = " PWND:[checkm8]";
+static const char *pwnd_str = " PWND:[andra1n]";
 static der_item_spec_t der_img4_item_specs[] = {
 	{ 0, DER_IA5_STR, 0 },
 	{ 1, DER_SEQ, 0 }
@@ -948,7 +948,7 @@ checkm8_check_usb_device(usb_handle_t *handle, void *pwned) {
 		}
 		if(cpid != 0) {
 			printf("CPID: 0x%" PRIX32 "\n", cpid);
-			*(bool *)pwned = strstr(usb_serial_num, pwnd_str) != NULL || strstr(usb_serial_num, " PWND:[ipwnder]") != NULL;
+			*(bool *)pwned = strstr(usb_serial_num, pwnd_str) != NULL || strstr(usb_serial_num, " PWND:[andra1n]") != NULL;
 			ret = true;
 		}
 		free(usb_serial_num);
