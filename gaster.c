@@ -203,9 +203,9 @@ reset_usb_handle(const usb_handle_t *handle) {
 
 static bool
 wait_usb_handle(usb_handle_t *handle, usb_check_cb_t usb_check_cb, void *arg) {
-	if(libusb_init(NULL) == LIBUSB_SUCCESS) {
-		printf("[libusb] Waiting for the USB handle with VID: 0x%" PRIX16 ", PID: 0x%" PRIX16 "\n", handle->vid, handle->pid);
-		for(;;) {
+	printf("[libusb] Waiting for the USB handle with VID: 0x%" PRIX16 ", PID: 0x%" PRIX16 "\n", handle->vid, handle->pid);
+	for(;;) {
+		if(libusb_init(NULL) == LIBUSB_SUCCESS) {
 			if((handle->device = libusb_open_device_with_vid_pid(NULL, handle->vid, handle->pid)) != NULL) {
 				if(libusb_set_configuration(handle->device, 1) == LIBUSB_SUCCESS && (usb_check_cb == NULL || usb_check_cb(handle, arg))) {
 					puts("Found the USB handle.");
@@ -213,8 +213,9 @@ wait_usb_handle(usb_handle_t *handle, usb_check_cb_t usb_check_cb, void *arg) {
 				}
 				libusb_close(handle->device);
 			}
-			sleep_ms(usb_timeout);
+			libusb_exit(NULL);
 		}
+		sleep_ms(50);
 	}
 	return false;
 }
