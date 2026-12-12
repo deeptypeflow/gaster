@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// Modified by deeptypeflow on 2026-12-03: adapted Gaster for use with andra1n; changed PWND string from "gaster" to "andra1n".
 #include "lzfse.h"
 #ifdef HAVE_LIBUSB
 #	include <libusb-1.0/libusb.h>
@@ -152,7 +153,7 @@ extern unsigned payload_A9_bin_len, payload_A7_bin_len, payload_notA9_bin_len, p
 
 static uint16_t cpid;
 static uint32_t payload_dest_armv7;
-static const char *pwnd_str = " PWND:[gaster]";
+static const char *pwnd_str = " PWND:[andra1n]";
 static der_item_spec_t der_img4_item_specs[] = {
 	{ 0, DER_IA5_STR, 0 },
 	{ 1, DER_SEQ, 0 }
@@ -1674,6 +1675,8 @@ gaster_reset(usb_handle_t *handle) {
 
 int
 main(int argc, char **argv) {
+	setvbuf(stdout, NULL, _IONBF, 0);
+	setvbuf(stderr, NULL, _IONBF, 0);
 	char *env_usb_timeout = getenv("USB_TIMEOUT"), *env_usb_abort_timeout_min = getenv("USB_ABORT_TIMEOUT_MIN");
 	int ret = EXIT_FAILURE;
 	usb_handle_t handle;

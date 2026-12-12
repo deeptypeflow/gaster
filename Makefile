@@ -1,6 +1,7 @@
-.PHONY: macos libusb ios payload clean
-
+.PHONY: macos libusb libusbtermux libusrpi ios payload clean
+# Modified by deeptypeflow on 2026-12-03: adapted Gaster to compile from termux and for use with andra1n; changed PWND string from "checkm8" to "andra1n".
 CC ?= clang
+PREFIX ?= /data/data/com.termux/files/usr
 
 macos:
 	xxd -iC payload_A9.bin payload_A9.h
@@ -20,6 +21,26 @@ libusb:
 	xxd -iC payload_handle_checkm8_request.bin payload_handle_checkm8_request.h
 	xxd -iC payload_handle_checkm8_request_armv7.bin payload_handle_checkm8_request_armv7.h
 	$(CC) -Wall -Wextra -Wpedantic -DHAVE_LIBUSB gaster.c lzfse.c -o gaster -lusb-1.0 -lcrypto -pthread -ldl -Os -static
+	$(RM) payload_A9.h payload_A7.h payload_notA9.h payload_notA9_armv7.h payload_handle_checkm8_request.h payload_handle_checkm8_request_armv7.h
+
+libusbtermux:
+	xxd -iC payload_A9.bin payload_A9.h
+	xxd -iC payload_A7.bin payload_A7.h
+	xxd -iC payload_notA9.bin payload_notA9.h
+	xxd -iC payload_notA9_armv7.bin payload_notA9_armv7.h
+	xxd -iC payload_handle_checkm8_request.bin payload_handle_checkm8_request.h
+	xxd -iC payload_handle_checkm8_request_armv7.bin payload_handle_checkm8_request_armv7.h
+	$(CC) -Wall -Wextra -Wpedantic -DHAVE_LIBUSB gaster.c lzfse.c -o gaster $(PREFIX)/lib/libusb-1.0.a $(PREFIX)/lib/libcrypto.a -pthread -ldl -Os
+	$(RM) payload_A9.h payload_A7.h payload_notA9.h payload_notA9_armv7.h payload_handle_checkm8_request.h payload_handle_checkm8_request_armv7.h
+
+libusrpi:
+	xxd -iC payload_A9.bin payload_A9.h
+	xxd -iC payload_A7.bin payload_A7.h
+	xxd -iC payload_notA9.bin payload_notA9.h
+	xxd -iC payload_notA9_armv7.bin payload_notA9_armv7.h
+	xxd -iC payload_handle_checkm8_request.bin payload_handle_checkm8_request.h
+	xxd -iC payload_handle_checkm8_request_armv7.bin payload_handle_checkm8_request_armv7.h
+	$(CC) -Wall -Wextra -Wpedantic -DHAVE_LIBUSB gaster.c lzfse.c -o gaster -lusb-1.0 -lcrypto -pthread -ldl -Os
 	$(RM) payload_A9.h payload_A7.h payload_notA9.h payload_notA9_armv7.h payload_handle_checkm8_request.h payload_handle_checkm8_request_armv7.h
 
 ios:
