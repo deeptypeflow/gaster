@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Modified by deeptypeflow on 2026-12-03: adapted Gaster for use with andra1n; changed PWND string from "gaster" to "andra1n".
+// Modified by deeptypeflow on 2026-12-03: adapted Gaster for use with andra1n; changed PWND string from "gaster" to "andra1n", local getentropy/memfd_create, disabled RELR (android 7.1+ support).
 #include "lzfse.h"
 #ifdef HAVE_LIBUSB
 #	include <libusb-1.0/libusb.h>
@@ -75,6 +75,30 @@
 #ifndef MIN
 #	define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
+
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
+#include <sys/syscall.h>
+
+#ifndef __NR_memfd_create
+#define __NR_memfd_create 279
+#endif
+
+int getentropy(void *buf, size_t len) {
+    if (len > 256) { errno = EIO; return -1; }
+    int fd = open("/dev/urandom", O_RDONLY);
+    if (fd < 0) return -1;
+    ssize_t r = read(fd, buf, len);
+    close(fd);
+    return (r == (ssize_t)len) ? 0 : -1;
+}
+
+int memfd_create(const char *name, unsigned int flags) {
+    long ret = syscall(__NR_memfd_create, name, flags);
+    if (ret < 0) { errno = -ret; return -1; }
+    return (int)ret;
+}
 
 typedef struct {
 	uint64_t func, arg;
