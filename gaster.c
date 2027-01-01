@@ -14,9 +14,13 @@
  */
 // Modified by deeptypeflow on 2026-12-03: adapted Gaster for use with andra1n; changed PWND string from "gaster" to "andra1n", local getentropy/memfd_create, disabled RELR (android 7.1+ support).
 #include "lzfse.h"
+#include <stdio.h>
+#include <stdlib.h>
 #ifdef HAVE_LIBUSB
 #	include <libusb-1.0/libusb.h>
-#	include <openssl/evp.h>
+#	ifdef GASTER_ENABLE_DECRYPT
+#		include <openssl/evp.h>
+#	endif
 #	include <stdbool.h>
 #	include <string.h>
 #	include <stddef.h>
@@ -1486,6 +1490,7 @@ img4_init(const uint8_t *src, size_t src_len, img4_t *img4) {
 	return (der_parse_seq(src, src_len, der_img4_item_specs, sizeof(der_img4_item_specs) / sizeof(der_img4_item_specs[0]), &img4->magic) && img4->magic.len == 4 && memcmp(img4->magic.buf, "IMG4", img4->magic.len) == 0) || (der_parse_seq(src, src_len, der_im4p_item_specs, sizeof(der_im4p_item_specs) / sizeof(der_im4p_item_specs[0]), &img4->im4p.magic) && img4->im4p.magic.len == 4 && memcmp(img4->im4p.magic.buf, "IM4P", img4->im4p.magic.len) == 0);
 }
 
+#ifdef GASTER_ENABLE_DECRYPT
 static bool
 aes_256_cbc_decrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *data_src, uint8_t *data_dst, size_t data_sz) {
 #ifdef HAVE_LIBUSB
@@ -1686,6 +1691,8 @@ gaster_decrypt_file(usb_handle_t *handle, const char *src_filename, const char *
 	return ret;
 }
 
+#endif /* GASTER_ENABLE_DECRYPT */
+
 static bool
 gaster_reset(usb_handle_t *handle) {
 	init_usb_handle(handle, APPLE_VID, DFU_MODE_PID);
@@ -1698,10 +1705,28 @@ gaster_reset(usb_handle_t *handle) {
 	return false;
 }
 
+static void print_banner(void) {
+	printf("=====================================\n");
+	printf("::\n");
+	printf(":: gaster for andra1n\n");
+	printf(":: checkm8 bootrom exploit tool\n");
+	printf(":: usage: pwn, reset\n");
+	printf("::\n");
+	printf(":: ---- original ----\n");
+	printf(":: gaster by 0x7ff\n");
+	printf(":: upstream fork by verygenericname\n");
+	printf(":: checkm8 by axi0mX\n");
+	printf("::\n");
+	printf(":: ---- with changes by ----\n");
+	printf(":: deeptypeflow\n");
+	printf("=====================================\n");
+}
+
 int
 main(int argc, char **argv) {
 	setvbuf(stdout, NULL, _IONBF, 0);
 	setvbuf(stderr, NULL, _IONBF, 0);
+	print_banner();
 	char *env_usb_timeout = getenv("USB_TIMEOUT"), *env_usb_abort_timeout_min = getenv("USB_ABORT_TIMEOUT_MIN");
 	int ret = EXIT_FAILURE;
 	usb_handle_t handle;
@@ -1722,6 +1747,7 @@ main(int argc, char **argv) {
 		if(gaster_checkm8(&handle)) {
 			ret = 0;
 		}
+#ifdef GASTER_ENABLE_DECRYPT
 	} else if(argc == 4 && strcmp(argv[1], "decrypt") == 0) {
 		if(gaster_decrypt_file(&handle, argv[2], argv[3])) {
 			ret = 0;
@@ -1730,6 +1756,7 @@ main(int argc, char **argv) {
 		if(gaster_decrypt_kbag(&handle, argv[2])) {
 			ret = 0;
 		}
+#endif
 	} else {
 		printf("Usage: env %s options\n", argv[0]);
 		puts("env:");
@@ -1738,8 +1765,10 @@ main(int argc, char **argv) {
 		puts("options:");
 		puts("reset - Reset DFU state");
 		puts("pwn - Put the device in pwned DFU mode");
+#ifdef GASTER_ENABLE_DECRYPT
 		puts("decrypt src dst - Decrypt file using GID0 AES key");
 		puts("decrypt_kbag kbag - Decrypt KBAG using GID0 AES key");
+#endif
 	}
 	return ret;
 }
